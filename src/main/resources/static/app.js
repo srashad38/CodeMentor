@@ -5,7 +5,10 @@ const characterCount = document.querySelector("#characterCount");
 const exampleButton = document.querySelector("#exampleButton");
 const codeFile = document.querySelector("#codeFile");
 
-const samples = [...(document.querySelector("#demoSamples")?.content.querySelectorAll("textarea") ?? [])];
+const samples = new Map(
+    Array.from(document.querySelector("#demoSamples")?.content.querySelectorAll("textarea") ?? [],
+        sample => [sample.dataset.language, sample.value])
+);
 
 function updateCount() {
     if (characterCount && codeInput) characterCount.textContent = codeInput.value.length;
@@ -23,15 +26,13 @@ codeInput?.addEventListener("keydown", event => {
     }
 });
 
-function loadSample(level) {
-    const sample = samples.find(item => item.dataset.language === languageInput.value && item.dataset.level === level);
-    if (!sample) return;
-    codeInput.value = sample.value;
+exampleButton?.addEventListener("click", () => {
+    const sample = samples.get(languageInput.value);
+    if (sample === undefined) return;
+    codeInput.value = sample;
     updateCount();
     codeInput.focus();
-}
-exampleButton?.addEventListener("click", () => loadSample("Simple"));
-document.querySelector("#complexExampleButton")?.addEventListener("click", () => loadSample("Complex"));
+});
 
 codeFile?.addEventListener("change", async () => {
     const file = codeFile.files?.[0];

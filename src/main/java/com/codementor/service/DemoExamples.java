@@ -33,7 +33,7 @@ public class DemoExamples {
                 .filter(e -> e.language().equals(request.getLanguage()) && e.code().equals(request.getCode()))
                 .findFirst().map(Example::feedback)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Rehearsal mode only supports the built-in examples. Select a language and load an example, or restart without rehearsal mode for live analysis."));
+                        "Rehearsal mode only supports the bundled examples. Load an example for the selected language or paste a matching example from the demo guide."));
     }
 
     public record Sample(String language, String level, String code) {}
