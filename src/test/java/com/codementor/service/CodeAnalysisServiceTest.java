@@ -26,8 +26,8 @@ class CodeAnalysisServiceTest {
     private CodeAnalysisService service;
 
     @BeforeEach
-    void setUp() {
-        service = new CodeAnalysisService(aiService, repository, staticAnalysisService);
+    void setUp() throws java.io.IOException {
+        service = new CodeAnalysisService(aiService, repository, staticAnalysisService, new DemoExamples(false));
     }
 
     @Test

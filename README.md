@@ -27,6 +27,21 @@ mvn spring-boot:run
 
 Open <http://localhost:8080>.
 
+## Rehearse the demo offline
+
+From the project root, run:
+
+```bash
+CODEMENTOR_REHEARSAL=true SERVER_ADDRESS=127.0.0.1 SERVER_PORT=8081 \
+SPRING_DATASOURCE_URL=jdbc:h2:file:./data/rehearsal ./mvnw spring-boot:run
+```
+
+Open <http://localhost:8081>. Select any language, then use **Load simple** or
+**Load complex**. Rehearsal mode uses prepared feedback for the 16 bundled inputs
+and does not contact Groq. It accepts exact examples with optional surrounding
+whitespace. The separate database keeps rehearsal history out of normal analysis.
+Restart with the regular run command to analyze other code with Groq.
+
 ## Test
 
 ```bash

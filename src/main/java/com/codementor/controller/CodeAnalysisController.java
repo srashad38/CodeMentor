@@ -1,7 +1,6 @@
 package com.codementor.controller;
 
 import com.codementor.dto.CodeAnalysisRequest;
-import com.codementor.dto.CodeAnalysisResponse;
 import com.codementor.service.CodeAnalysisService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -35,8 +34,7 @@ public class CodeAnalysisController {
 
         try {
             CodeAnalysisService.AnalysisOutcome outcome = codeAnalysisService.analyzeCode(request);
-            model.addAttribute("result", outcome.response());
-            model.addAttribute("submissionId", outcome.submissionId());
+            return "redirect:/history/" + outcome.submissionId() + "?newAnalysis=true";
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
         } catch (Exception e) {
@@ -50,7 +48,7 @@ public class CodeAnalysisController {
     }
 
     @GetMapping("/history/{id}")
-    public String viewHistory(@PathVariable long id, Model model) {
+    public String viewHistory(@PathVariable long id, @RequestParam(defaultValue = "false") boolean newAnalysis, Model model) {
         CodeAnalysisService.SavedAnalysis saved = codeAnalysisService.findSubmission(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Analysis not found"));
 
@@ -58,9 +56,10 @@ public class CodeAnalysisController {
                 saved.submission().getLanguage(), saved.submission().getCode()
         ));
         model.addAttribute("result", saved.result());
-        model.addAttribute("viewingHistory", true);
+        model.addAttribute("viewingHistory", !newAnalysis);
         model.addAttribute("submissionId", saved.submission().getId());
         model.addAttribute("progressStatus", saved.submission().getProgressStatus());
+        model.addAttribute("hintsViewed", saved.submission().getHintsViewed());
         addCommonAttributes(model);
         return "index";
     }
@@ -77,11 +76,14 @@ public class CodeAnalysisController {
     public String analytics(Model model) {
         model.addAttribute("analytics", codeAnalysisService.analytics());
         model.addAttribute("history", codeAnalysisService.recentSubmissions());
+        model.addAttribute("rehearsal", codeAnalysisService.rehearsalEnabled());
         return "analytics";
     }
 
     private void addCommonAttributes(Model model) {
         model.addAttribute("history", codeAnalysisService.recentSubmissions());
+        model.addAttribute("rehearsal", codeAnalysisService.rehearsalEnabled());
+        model.addAttribute("demoSamples", codeAnalysisService.demoSamples());
     }
 
     private String rootCauseMessage(Exception exception) {

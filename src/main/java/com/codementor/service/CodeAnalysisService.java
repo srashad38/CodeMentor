@@ -19,16 +19,18 @@ public class CodeAnalysisService {
     private final AiService aiService;
     private final CodeSubmissionRepository repository;
     private final StaticAnalysisService staticAnalysisService;
+    private final DemoExamples demoExamples;
     private static final Set<String> SUPPORTED_LANGUAGES = Set.of(
             "Java", "Python", "JavaScript", "TypeScript", "C++", "C#", "Go", "Rust"
     );
     private static final int MAX_CODE_LENGTH = 20_000;
 
     public CodeAnalysisService(AiService aiService, CodeSubmissionRepository repository,
-                               StaticAnalysisService staticAnalysisService) {
+                               StaticAnalysisService staticAnalysisService, DemoExamples demoExamples) {
         this.aiService = aiService;
         this.repository = repository;
         this.staticAnalysisService = staticAnalysisService;
+        this.demoExamples = demoExamples;
     }
 
     public AnalysisOutcome analyzeCode(CodeAnalysisRequest request) {
@@ -48,8 +50,9 @@ public class CodeAnalysisService {
             throw new IllegalArgumentException("Code must be 20,000 characters or fewer.");
         }
 
-        request.setCode(request.getCode().strip());
-        CodeAnalysisResponse response = aiService.analyzeWithAi(request);
+        request.setCode(request.getCode().replace("\r\n", "\n").replace('\r', '\n').strip());
+        CodeAnalysisResponse response = demoExamples.enabled()
+                ? demoExamples.analyze(request) : aiService.analyzeWithAi(request);
         response.setStaticFindings(staticAnalysisService.inspect(request));
         CodeSubmission saved = repository.save(toSubmission(request, response));
         return new AnalysisOutcome(saved.getId(), response);
@@ -58,6 +61,10 @@ public class CodeAnalysisService {
     public List<CodeSubmission> recentSubmissions() {
         return repository.findTop10ByOrderByCreatedAtDesc();
     }
+
+    public boolean rehearsalEnabled() { return demoExamples.enabled(); }
+
+    public List<DemoExamples.Sample> demoSamples() { return demoExamples.samples(); }
 
     public Optional<SavedAnalysis> findSubmission(long id) {
         return repository.findById(id).map(submission -> new SavedAnalysis(
@@ -73,7 +80,8 @@ public class CodeAnalysisService {
             throw new IllegalArgumentException("Invalid progress status.");
         }
         submission.setProgressStatus(status);
-        submission.setHintsViewed(Math.max(0, Math.min(hintsViewed, 3)));
+        int availableHints = AnalysisResult.from(submission).hints().size();
+        submission.setHintsViewed(Math.max(0, Math.min(hintsViewed, availableHints)));
         repository.save(submission);
     }
 

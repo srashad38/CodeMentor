@@ -19,7 +19,7 @@
     </a>
     <div class="topbar-actions">
         <a class="analytics-link" th:href="@{/analytics}">Learning analytics</a>
-        <div class="status"><span></span> Groq connected</div>
+        <div class="status" th:text="${rehearsal ? 'Rehearsal mode' : 'AI-assisted analysis'}">AI-assisted analysis</div>
     </div>
 </header>
 
@@ -28,6 +28,7 @@
         <p class="eyebrow">YOUR PERSONAL DEBUGGING PARTNER</p>
         <h1>Understand the bug.<br><em>Learn the fix.</em></h1>
         <p class="hero-copy">Paste your code and get clear explanations, progressive hints, test cases, and a corrected example.</p>
+        <p class="hero-copy" th:if="${rehearsal}">Rehearsal mode uses prepared feedback for the built-in examples. No live AI request is sent.</p>
     </section>
 
     <div class="workspace">
@@ -40,7 +41,8 @@
                 <div class="editor-actions">
                     <label class="ghost-button upload-button" for="codeFile">Upload file</label>
                     <input id="codeFile" type="file" accept=".java,.py,.js,.ts,.cpp,.cc,.cs,.go,.rs,.txt" hidden>
-                    <button class="ghost-button" id="exampleButton" type="button">Load example</button>
+                    <button class="ghost-button" id="exampleButton" type="button">Load simple</button>
+                    <button class="ghost-button" id="complexExampleButton" type="button">Load complex</button>
                 </div>
             </div>
 
@@ -75,6 +77,9 @@
                     <span aria-hidden="true">→</span>
                 </button>
             </form>
+            <template id="demoSamples">
+                <textarea th:each="sample : ${demoSamples}" th:attr="data-language=${sample.language},data-level=${sample.level}" th:text="${sample.code}"></textarea>
+            </template>
 
             <div class="error" role="alert" th:if="${errorMessage != null}">
                 <span class="error-icon">!</span>
@@ -109,7 +114,8 @@
         </aside>
     </div>
 
-    <section class="results" id="results" th:if="${result != null}">
+    <section class="results" id="results" th:if="${result != null}"
+             th:with="hasSolution=${!#strings.isEmpty(#strings.trim(result.correctedCode))}">
         <div class="result-heading">
             <div>
                 <p class="section-label" th:text="${viewingHistory == true ? 'SAVED ANALYSIS' : 'ANALYSIS COMPLETE'}">ANALYSIS COMPLETE</p>
@@ -125,7 +131,7 @@
 
         <div class="insight-strip">
             <div><span>Detected pattern</span><strong th:text="${result.mistakeCategory}">Logic Error</strong></div>
-            <div><span>Analysis method</span><strong>Static scan + AI test simulation</strong></div>
+            <div><span>Analysis method</span><strong th:text="${rehearsal ? 'Static scan + prepared feedback' : 'Static scan + AI test simulation'}"></strong></div>
         </div>
 
         <article class="result-panel static-panel">
@@ -144,7 +150,7 @@
                 <ol class="hint-list staged-hints">
                     <li th:each="hint, stat : ${result.hints}" th:classappend="${stat.index > 0 ? 'locked-hint' : ''}" th:text="${hint}"></li>
                 </ol>
-                <button class="ghost-button reveal-hint" type="button">Reveal next hint</button>
+                <button class="ghost-button reveal-hint" type="button" th:if="${#lists.size(result.hints) > 1}">Reveal next hint</button>
             </article>
         </div>
 
@@ -155,21 +161,22 @@
 
         <div class="result-grid lower-grid">
             <article class="result-panel test-panel">
-                <div class="panel-title"><span class="result-number">06</span><h3>Generated test suite</h3></div>
+                <div class="panel-title"><span class="result-number">06</span><h3 th:text="${rehearsal ? 'Prepared test cases' : 'Suggested test cases'}">Suggested test cases</h3></div>
                 <p class="test-note">Use these cases to simulate runtime behavior safely without executing untrusted code.</p>
                 <ul><li th:each="test : ${result.testCases}" th:text="${test}"></li></ul>
             </article>
-            <article class="code-panel solution-panel is-locked">
+            <article class="code-panel solution-panel" th:classappend="${hasSolution ? 'is-locked' : ''}">
                 <div class="code-panel-header">
                     <div><span class="result-number">07</span><h3>Corrected code</h3></div>
-                    <button class="copy-button" type="button" data-copy-target="correctedCode">Copy</button>
+                    <button th:if="${hasSolution}" class="copy-button" type="button" data-copy-target="correctedCode" aria-live="polite">Copy</button>
                 </div>
-                <div class="solution-lock">
+                <div class="solution-lock" th:if="${hasSolution}">
                     <strong>Work through the hints first</strong>
                     <p>The solution stays hidden to encourage active problem solving.</p>
-                    <button class="primary-button show-solution" type="button">I tried it — show solution</button>
+                    <button class="primary-button show-solution" type="button" aria-controls="correctedCode">Show corrected code</button>
                 </div>
-                <pre id="correctedCode"><code th:text="${result.correctedCode}"></code></pre>
+                <pre th:if="${hasSolution}" id="correctedCode" tabindex="-1"><code th:text="${result.correctedCode}"></code></pre>
+                <p class="solution-unavailable" th:unless="${hasSolution}">This saved analysis has no corrected code. Analyze the submission again to generate a solution.</p>
             </article>
         </div>
 
@@ -180,7 +187,7 @@
 
         <form class="progress-card" th:if="${submissionId != null}" th:action="@{/history/{id}/progress(id=${submissionId})}" method="post">
             <div><strong>Did this guidance help you solve the problem?</strong><p>Your answer improves recurring-weakness and progress analytics.</p></div>
-            <input type="hidden" name="hintsViewed" id="hintsViewed" value="1">
+            <input type="hidden" name="hintsViewed" id="hintsViewed" th:value="${hintsViewed != null ? hintsViewed : (#lists.isEmpty(result.hints) ? 0 : 1)}">
             <div class="progress-actions">
                 <button name="status" value="NEEDS_PRACTICE" type="submit" class="ghost-button">I need more practice</button>
                 <button name="status" value="SOLVED" type="submit" class="primary-button compact-button">I solved it</button>
