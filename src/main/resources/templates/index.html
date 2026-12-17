@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/style.css}">
-    <script defer th:src="@{/app.js(v='language-examples-1')}"></script>
+    <link rel="stylesheet" th:href="@{/style.css(v='analysis-state-1')}">
+    <script defer th:src="@{/app.js(v='analysis-state-1')}"></script>
 </head>
 <body>
 <header class="topbar">
@@ -72,7 +72,7 @@
 
                 <button class="primary-button" id="analyzeButton" type="submit">
                     <span class="button-label">Analyze code</span>
-                    <span class="button-loading" hidden><i></i> Thinking…</span>
+                    <span class="button-loading" hidden><i aria-hidden="true"></i> Thinking…</span>
                     <span aria-hidden="true">→</span>
                 </button>
             </form>

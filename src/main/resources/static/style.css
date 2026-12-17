@@ -305,8 +305,9 @@ textarea::placeholder { color: #455367; }
 .primary-button:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 13px 36px rgba(42, 105, 218, .3); }
 .primary-button:focus-visible { outline: 3px solid rgba(103, 164, 255, .3); outline-offset: 2px; }
 .primary-button:disabled { opacity: .72; cursor: wait; transform: none; }
-.button-loading { display: inline-flex; align-items: center; gap: 8px; }
-.button-loading[hidden] { display: none; }
+#analyzeButton .button-loading { display: none; }
+#analyzeButton[aria-busy="true"] .button-loading:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; }
+#analyzeButton[aria-busy="true"] .button-label { display: none; }
 .button-loading i { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.32); border-top-color: white; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

@@ -59,10 +59,12 @@ function setSubmitting(submitting) {
     const button = document.querySelector("#analyzeButton");
     if (!button) return;
     button.disabled = submitting;
+    button.setAttribute("aria-busy", String(submitting));
     button.querySelector(".button-label").hidden = submitting;
     button.querySelector(".button-loading").hidden = !submitting;
 }
 form?.addEventListener("submit", () => setSubmitting(true));
+setSubmitting(false);
 window.addEventListener("pageshow", () => setSubmitting(false));
 
 document.querySelectorAll("[data-copy-target]").forEach(button => {
